@@ -1,2 +1,3 @@
 stack_repo: git@github-ro:Leelakrishna463/astral-wing.git
 stack_dest: /mnt/docker/stacks
+stack_acme_ca: https://acme-v02.api.letsencrypt.org/directory

@@ -47,10 +47,11 @@
     repo: "{{ stack_repo }}"
     dest: "{{ stack_dest }}"
     version: main
+  register: checkout
 
 - name: Stack .env
   ansible.builtin.copy:
-    content: "{{ stack_env }}\n{{ ('ACME_CA=' ~ stack_acme_ca ~ '\n') if stack_acme_ca is defined else '' }}"
+    content: "{{ stack_env }}\nACME_CA={{ stack_acme_ca }}\n"
     dest: "{{ stack_dest }}/docker/.env"
     mode: "0600"
   no_log: true
@@ -60,3 +61,7 @@
   community.docker.docker_compose_v2:
     project_src: "{{ stack_dest }}/docker"
     state: present
+
+- name: Reload Caddy config
+  ansible.builtin.command: docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+  when: checkout is changed
