@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
     environment:
       - SIGNUPS_ALLOWED=false
-      - DOMAIN=https://${CUSTOM_CADDY_DOMAIN}
+      - DOMAIN=https://${VAULT_WARDEN_DOMAIN}
     networks:
       - caddy-network
     volumes:

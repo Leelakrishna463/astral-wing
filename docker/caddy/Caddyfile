@@ -1,10 +1,10 @@
 {
-	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+    acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
 }
 
-{$CUSTOM_CADDY_DOMAIN} {
+{$VAULT_WARDEN_DOMAIN} {
     tls {
         dns duckdns {$DUCKDNS_TOKEN}
     }
-    reverse_proxy {$REVERSE_PROXY_IP_PORT}
+    reverse_proxy {$VAULT_WARDEN_REVERSE_PROXY_IP_PORT}
 }
