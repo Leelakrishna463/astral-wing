@@ -1,5 +1,5 @@
 node    = "pve"
-gateway = "192.168.0.1"
+gateway = "192.168.29.1"
 
 vms = {
   "iac-test" = {
@@ -12,7 +12,7 @@ vms = {
   }
   "wing-udock" = {
     vm_id   = 110
-    ip      = "192.168.0.103"
+    ip      = "192.168.29.101"
     cores   = 5
     memory  = 12288
     disk_gb = 125
