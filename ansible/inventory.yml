@@ -4,5 +4,5 @@
       "ansible_host": "192.168.0.150"
       "vmid": 9100
     "wing-udock":
-      "ansible_host": "192.168.0.103"
+      "ansible_host": "192.168.29.101"
       "vmid": 110
