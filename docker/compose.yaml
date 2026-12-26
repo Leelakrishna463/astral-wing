@@ -82,8 +82,8 @@ services:
         target: /cfg/copyparty.conf
         read_only: true
       - type: bind
-        source: ./copyparty/sort.sh
-        target: /cfg/sort.sh
+        source: ./copyparty/sort.py
+        target: /cfg/sort.py
         read_only: true
     networks:
       - caddy-network
