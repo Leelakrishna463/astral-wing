@@ -13,9 +13,27 @@ def paths(o):
     elif isinstance(o, list):
         for v in o: yield from paths(v)
     elif isinstance(o, str) and "/drop/" in o:
-        yield o if o.startswith(W + "/") else W + o
+        yield o if o.startswith(W + "/") else W + "/" + o.lstrip("/")
 
-for p in {os.path.realpath(x) for x in paths(json.load(sys.stdin))}:
+def candidates(raw):
+    try:
+        yield from paths(json.loads(raw)); return
+    except ValueError:
+        pass
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            yield from paths(json.loads(line))
+        except ValueError:
+            yield from paths(line)
+
+raw = sys.stdin.read()
+found = {os.path.realpath(x) for x in candidates(raw)}
+if raw.strip() and not found:
+    print(f"sort.py: nothing usable in input: {raw[:200]!r}", file=sys.stderr)
+for p in found:
     if not p.startswith(W + "/") or "/drop/" not in p or not os.path.isfile(p):
         continue
     try:
