@@ -89,3 +89,11 @@
 - name: Reload Caddy config
   ansible.builtin.command: docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
   when: checkout is changed
+
+- name: Restart copyparty if its config changed
+  ansible.builtin.shell: |
+    if git -C {{ stack_dest }} diff --quiet {{ checkout.before }} {{ checkout.after }} -- docker/copyparty; then echo same
+    else docker restart copyparty >/dev/null && echo restarted; fi
+  register: cp_restart
+  changed_when: "'restarted' in cp_restart.stdout"
+  when: checkout is changed and checkout.before is not none
