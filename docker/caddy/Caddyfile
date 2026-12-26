@@ -16,3 +16,7 @@
 {$JELLYFIN_DOMAIN} {
     reverse_proxy {$JELLYFIN_REVERSE_PROXY_IP_PORT}
 }
+
+{$COPYPARTY_DOMAIN} {
+    reverse_proxy {$COPYPARTY_REVERSE_PROXY_IP_PORT}
+}

@@ -57,6 +57,30 @@
   no_log: true
   diff: false
 
+- name: copyparty folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  loop:
+    - /mnt/share/u
+    - /mnt/share/u/lee
+    - /mnt/docker/volumes/copyparty
+
+- name: copyparty accounts
+  ansible.builtin.copy:
+    dest: /mnt/docker/volumes/copyparty/accounts.conf
+    content: |
+      [accounts]
+        lee: {{ stack_env.splitlines() | select('match', '^COPYPARTY_LEE_PASSWORD=') | first | regex_replace('^[^=]*=', '') }}
+    owner: "1000"
+    group: "1000"
+    mode: "0600"
+  no_log: true
+  diff: false
+
 - name: Stack up
   community.docker.docker_compose_v2:
     project_src: "{{ stack_dest }}/docker"

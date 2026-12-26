@@ -61,6 +61,33 @@ services:
       - /mnt/docker/volumes/dockhand_data/_data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
 
+  copyparty:
+    image: copyparty/ac@sha256:49ce86721f5506dbc4338c565a9a078c93d3ea5d582bfce6b2f0575cffa7b9b1  # v1.20.29
+    container_name: copyparty
+    restart: unless-stopped
+    user: "1000:1000"
+    volumes:
+      - type: bind
+        source: /mnt/share/u
+        target: /w
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/docker/volumes/copyparty
+        target: /cfg
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./copyparty/copyparty.conf
+        target: /cfg/copyparty.conf
+        read_only: true
+      - type: bind
+        source: ./copyparty/sort.sh
+        target: /cfg/sort.sh
+        read_only: true
+    networks:
+      - caddy-network
+
 networks:
   caddy-network:
     driver: bridge
