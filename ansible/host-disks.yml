@@ -4,6 +4,15 @@
   gather_facts: false
   become: false
   tasks:
+    - name: VMs that exist
+      ansible.builtin.command: qm list
+      register: qmlist
+      changed_when: false
+
+    - name: Remember their IDs
+      ansible.builtin.set_fact:
+        existing_vmids: "{{ qmlist.stdout_lines[1:] | map('split') | map('first') | list }}"
+
     - name: Data LVs exist
       community.general.lvol:
         vg: data-vg
@@ -13,8 +22,9 @@
       loop: "{{ groups['docker_hosts'] | product(data_disks) | list }}"
       loop_control:
         label: "{{ item.0 }}:{{ item.1.name }}"
+      when: hostvars[item.0].vmid | string in existing_vmids
 
-    - name: Attach to VM
+    - name: Attach LVs to VM
       ansible.builtin.shell: |
         set -e
         dev=/dev/data-vg/{{ lv }}
@@ -30,3 +40,22 @@
       loop: "{{ groups['docker_hosts'] | product(data_disks) | list }}"
       loop_control:
         label: "{{ item.0 }}:{{ item.1.name }}"
+      when: hostvars[item.0].vmid | string in existing_vmids
+
+    - name: Attach extra (non-LVM) disks to VM
+      ansible.builtin.shell: |
+        set -e
+        dev={{ item.1.device }}
+        test -b "$dev"
+        if qm config {{ vmid }} | grep -q "$dev,"; then echo present; exit 0; fi
+        qm set {{ vmid }} --scsi{{ idx }} "$dev,backup=0,serial={{ item.1.name }}"
+        echo attached
+      vars:
+        vmid: "{{ item.0.vmid }}"
+        idx: "{{ data_disks | length + item.0.extra_disks.index(item.1) + 1 }}"
+      register: att_extra
+      changed_when: "'attached' in att_extra.stdout"
+      loop: "{{ groups['docker_hosts'] | map('extract', hostvars) | list | subelements('extra_disks', skip_missing=True) }}"
+      loop_control:
+        label: "{{ item.0.inventory_hostname }}:{{ item.1.name }}"
+      when: item.0.vmid | string in existing_vmids

@@ -1,0 +1,4 @@
+extra_disks:
+  - name: share
+    mount: /mnt/share
+    device: /dev/disk/by-id/usb-HP_USB_Flash_Drive_070D5781B916B840-0:0

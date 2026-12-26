@@ -6,7 +6,7 @@
   until: dd.stdout != ''
   retries: 10
   delay: 3
-  loop: "{{ data_disks }}"
+  loop: "{{ data_disks + (extra_disks | default([])) }}"
   loop_control:
     label: "{{ item.name }}"
 
@@ -27,6 +27,6 @@
     fstype: ext4
     opts: defaults,nofail,noatime
     state: mounted
-  loop: "{{ data_disks }}"
+  loop: "{{ data_disks + (extra_disks | default([])) }}"
   loop_control:
     label: "{{ item.name }}"
